@@ -236,6 +236,61 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 .pin figcaption { font-family: var(--hand); font-size: 18px; line-height: 1.15; margin-top: 6px; }
 .pin small { display: block; font: 9px var(--mono); letter-spacing: .08em; opacity: .55; margin-top: 4px; text-transform: uppercase; }
 
+/* ── CAFE WALL: a polaroid that turns over, a luggage tag that says where ── */
+.cwall { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 34px 26px; padding: 10px 4px 30px; }
+.cflip { height: 350px; perspective: 1200px; position: relative; }
+.cflip .in { position: relative; width: 100%; height: 100%; transition: transform .8s cubic-bezier(.2,.7,.2,1); transform-style: preserve-3d; }
+.cflip.on .in { transform: rotateY(180deg); }
+.cflip.has-back { cursor: pointer; }
+.cflip .f, .cflip .b { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; color: var(--earth); box-shadow: 0 5px 16px rgba(0,0,0,.22); }
+.cflip .f { background: #fbf8f1; padding: 8px 8px 12px; transform: rotate(-1deg); }
+.cflip:nth-child(even) .f { transform: rotate(1.1deg); }
+.cflip:nth-child(3n) .f { transform: rotate(-.4deg); }
+.cflip .f::before { content: ""; position: absolute; top: -8px; left: 50%; width: 60px; height: 16px; transform: translateX(-50%) rotate(-3deg); background: rgba(200,150,62,.4); z-index: 2; }
+.cflip:nth-child(even) .f::before { background: rgba(46,139,122,.32); }
+.cflip .f img { width: 100%; height: 205px; object-fit: cover; display: block; filter: sepia(.1); }
+.cflip .emo, .cpage h4 .emo { font-size: .95em; white-space: nowrap; }
+.cflip .cap { font: 21px/1.12 var(--hand); margin-top: 10px; }
+.cflip .where { font: 9px var(--mono); letter-spacing: .1em; text-transform: uppercase; opacity: .55; margin-top: 7px; }
+.cflip .turn { position: absolute; left: 10px; bottom: 8px; font: 9px var(--mono); letter-spacing: .1em; opacity: .4; }
+.cflip .b { transform: rotateY(180deg); background: #f4efe3; padding: 18px 16px 30px;
+            background-image: repeating-linear-gradient(transparent 0 21px, rgba(63,49,37,.09) 21px 22px); }
+.cflip .b .txt { height: 100%; overflow-y: auto; scrollbar-width: thin; }
+.cflip .b p { font: 13.5px/22px var(--serif); margin: 0; }
+
+/* the tape that pins it up carries the coordinates */
+.ctape { position: absolute; top: -12px; left: 50%; transform: translateX(-50%) rotate(-3deg); z-index: 4; display: flex; align-items: center; gap: 5px;
+         padding: 4px 11px 3px 8px; background: rgba(214,190,140,.82); color: #3f3125; text-decoration: none; white-space: nowrap;
+         font: 9.5px/1.2 var(--mono); letter-spacing: .05em; box-shadow: 0 1px 2px rgba(0,0,0,.12);
+         clip-path: polygon(2% 0, 98% 5%, 100% 50%, 97% 100%, 3% 95%, 0 50%); transition: background .2s; }
+.ctape:hover, .ctape:focus-visible { background: rgba(214,190,140,1); }
+.ctape .compass { width: 13px; height: 13px; }
+.ctape:hover .needle { transform: rotate(380deg); }
+.cflip:nth-child(even) .ctape { transform: translateX(-50%) rotate(2deg); background: rgba(160,200,185,.8); }
+.cflip:nth-child(even) .ctape:hover { background: rgba(160,200,185,1); }
+.cflip .f.taped::before, .cpage .ph.taped::after { display: none; }
+.cflip .b.taped { padding-top: 26px; }
+.cpage .ph .ctape { top: -11px; left: 8px; transform: rotate(-5deg); }
+@media (prefers-reduced-motion: reduce) { .cflip .in { transition: none; } }
+
+/* ── CAFES INSIDE A JOURNAL: just pages ── */
+.cpages { display: flex; flex-direction: column; gap: 34px; margin-top: 10px; }
+.cpage { position: relative; display: grid; grid-template-columns: minmax(0, 190px) minmax(0, 1fr); gap: 22px; padding: 22px 20px 14px;
+         background: #f7f2e6; box-shadow: 0 4px 14px rgba(0,0,0,.12);
+         background-image: repeating-linear-gradient(transparent 0 27px, rgba(63,49,37,.08) 27px 28px); }
+.cpage:nth-child(even) { transform: rotate(.4deg); }
+.cpage .ph { position: relative; transform: rotate(-2deg); align-self: start; }
+.cpage:nth-child(even) .ph { transform: rotate(2deg); }
+.cpage .ph img { width: 100%; height: 220px; object-fit: cover; display: block; border: 6px solid #fff; box-shadow: 0 3px 8px rgba(0,0,0,.22); }
+.cpage .ph::after { content: ""; position: absolute; top: -8px; left: 28px; width: 58px; height: 16px; background: rgba(46,139,122,.35); transform: rotate(-6deg); }
+.cpage h4 { font: 26px/1 var(--hand); margin: 0 0 6px; }
+.cpage .txt { font: 19px/28px var(--hand); }
+.cpage .txt p { margin: 0; }
+.compass { width: 24px; height: 24px; flex: none; }
+.compass .needle { transform-origin: 12px 12px; transition: transform 1.4s cubic-bezier(.3,1.6,.4,1); }
+.cpage:hover .compass .needle { transform: rotate(380deg); }
+@media (max-width: 560px) { .cpage { grid-template-columns: 1fr; } .cpage .ph img { height: 200px; } }
+
 .passes { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
 .pass { position: relative; padding: 10px 12px 10px 16px; background: #fff; border-left: 3px dashed rgba(93,107,120,.35); box-shadow: 0 1px 5px rgba(0,0,0,.12); transform: rotate(-.6deg); }
 .pass:nth-child(even) { transform: rotate(.7deg); }

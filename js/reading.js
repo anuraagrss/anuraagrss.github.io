@@ -49,7 +49,7 @@ const SHEET_HTML = `  <!-- ── A JOURNAL, OPENED ── -->
       <div id="jCafes">
         <p class="j-sub">where I sat</p>
         <p class="j-line" id="jCafeLine"></p>
-        <div class="pins" id="jCafeWall"></div>
+        <div class="cpages" id="jCafeWall"></div>
       </div>
 
       <div id="jPasses">
@@ -141,13 +141,57 @@ export function openThread(k) {
   $('tList').querySelectorAll('.t-card').forEach(b => b.onclick = () => openRead(list, +b.dataset.i, { kind: 'thread', label: threadLine(k), noun: t.noun }));
   show('thread'); $('thread').scrollTop = 0;
 }
+// ── CAFES ──
+// Only stories written with him are shown; the old bulk drafts stay off the page.
+const cafeImg = c => (c.images && c.images[0]) || c.image || '';
+const cafeStory = c => (c.storyBy === 'arey' && c.story) ? c.story.split(/\n\s*\n/).map(t => t.trim()).filter(Boolean) : [];
+const hasGps = c => Number.isFinite(+c.lat) && Number.isFinite(+c.lng) && c.lat !== null && c.lng !== null;
+const dms = (v, pos, neg, sec) => {
+  const a = Math.abs(v), d = Math.floor(a), mf = (a - d) * 60, m = Math.floor(mf), s = Math.round((mf - m) * 60);
+  return `${d}°${String(m).padStart(2, '0')}′${sec ? String(s).padStart(2, '0') + '″' : ''}${v >= 0 ? pos : neg}`;
+};
+const gpsFull = c => `${dms(+c.lat, 'N', 'S', 1)} ${dms(+c.lng, 'E', 'W', 1)}`;
+const mapUrl = c => `https://www.google.com/maps/search/?api=1&query=${+c.lat},${+c.lng}`;
+const emo = c => c.emoji ? ` <span class="emo" aria-hidden="true">${esc(c.emoji)}</span>` : '';
+const compass = '<svg class="compass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 1.8v2M12 20.2v2M1.8 12h2M20.2 12h2"/><g class="needle"><path d="M12 5.5l2.3 6.5h-4.6z" fill="#9a3b2a" stroke="none"/><path d="M12 18.5l2.3-6.5h-4.6z" fill="currentColor" stroke="none" opacity=".45"/></g></svg>';
+
+// the strip of tape that holds the photo up is the thing that says where it was
+const gpsTape = c => `<a class="ctape" href="${mapUrl(c)}" target="_blank" rel="noopener" aria-label="open ${esc(c.name)} in Google Maps">${compass}<span>${dms(+c.lat, 'N', 'S', 1)} · ${dms(+c.lng, 'E', 'W', 1)}</span></a>`;
+
+function cafeCard(c) {
+  const img = cafeImg(c), story = cafeStory(c), gps = hasGps(c);
+  const city = c.city && !(c.name || '').includes(c.city) ? c.city : '';
+  const where = `${esc(c.name)}${city ? ' · ' + esc(city) : ''}${c.place ? ' · ' + esc(c.place.toLowerCase()) : ''}`;
+  const tape = gps ? gpsTape(c) : '';
+  return `<div class="cflip${story.length ? ' has-back' : ''}"${story.length ? ' tabindex="0" role="button" aria-label="turn the card over"' : ''}><div class="in">
+    <figure class="f${gps ? ' taped' : ''}">${tape}${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : ''}
+      <figcaption class="cap">${esc(c.vibe || c.name)}${emo(c)}</figcaption><p class="where">${where}</p>${story.length ? '<span class="turn">turn over ↻</span>' : ''}</figure>
+    ${story.length ? `<div class="b${gps ? ' taped' : ''}">${tape}<div class="txt">${story.map(p => `<p>${esc(p)}</p>`).join('')}</div>
+</div>` : ''}
+  </div></div>`;
+}
+
+function cafePage(c) {
+  const img = cafeImg(c), story = cafeStory(c), gps = hasGps(c);
+  return `<article class="cpage">
+    <div class="ph${gps ? ' taped' : ''}">${gps ? gpsTape(c) : ''}${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : ''}</div>
+    <div><h4>${esc(c.name)}${emo(c)}</h4><div class="txt">${story.length ? story.map(p => `<p>${esc(p)}</p>`).join('') : `<p>${esc(c.vibe || '')}</p>`}</div></div>
+  </article>`;
+}
+
+function wireFlips(root) {
+  root.querySelectorAll('.cflip.has-back').forEach(card => {
+    const turn = () => card.classList.toggle('on');
+    card.onclick = e => { if (!e.target.closest('a') && !(card.classList.contains('on') && e.target.closest('.txt') && getSelection().toString())) turn(); };
+    card.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); turn(); } };
+  });
+}
+
 export function openCafes() {
   $('tMeta').textContent = `${S.cafesAll.length} places I sat`;
   $('tTitle').innerHTML = `${ICONS.cafes}<span>${esc(LINES.cafes.toLowerCase())}</span>`;
-  $('tList').innerHTML = `<div class="pins">${S.cafesAll.map(c => {
-    const img = (c.images && c.images[0]) || c.image || '';
-    return `<figure class="pin">${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : ''}<figcaption>${esc(c.vibe || c.name)}<small>${esc(c.name)}${c.city ? ' · ' + esc(c.city) : ''} · ${esc(c.place.toLowerCase())}</small></figcaption></figure>`;
-  }).join('')}</div>`;
+  $('tList').innerHTML = `<div class="cwall">${S.cafesAll.map(cafeCard).join('')}</div>`;
+  wireFlips($('tList'));
   show('thread'); $('thread').scrollTop = 0;
 }
 
@@ -223,10 +267,7 @@ export function openJournal(i) {
   // cafes pinned in
   $('jCafeLine').textContent = LINES.cafes;
   $('jCafes').hidden = !j.cafes.length;
-  $('jCafeWall').innerHTML = j.cafes.map(c => {
-    const img = (c.images && c.images[0]) || c.image || '';
-    return `<figure class="pin">${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : ''}<figcaption>${esc(c.vibe || c.name)}<small>${esc(c.name)}${c.city ? ' · ' + esc(c.city) : ''}</small></figcaption></figure>`;
-  }).join('');
+  $('jCafeWall').innerHTML = j.cafes.map(cafePage).join('');
 
   // boarding passes, pasted where they landed
   $('jPasses').hidden = !j.flights.length;
